@@ -1,9 +1,15 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "mailflare",
+	"name": "mailflare-aktif",
+	"account_id": "83c79cc1dae92b6438d88b7bdfdb7d52",
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
+	"routes": [{ "pattern": "mail.aktifcom.com", "custom_domain": true }],
+	"vars": {
+		"CF_EMAIL_WORKER_NAME": "mailflare-aktif",
+		"APP_URL": "https://mail.aktifcom.com",
+	},
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
@@ -18,7 +24,7 @@
 	"services": [
 		{
 			"binding": "WORKER_SELF_REFERENCE",
-			"service": "mailflare",
+			"service": "mailflare-aktif",
 		},
 	],
 	"durable_objects": {
@@ -43,7 +49,7 @@
 	"ratelimits": [
 		{
 			"name": "LOGIN_RATE_LIMIT",
-			"namespace_id": "1001",
+			"namespace_id": "2001",
 			"simple": {
 				"limit": 20,
 				"period": 60,
@@ -51,12 +57,12 @@
 		},
 		{
 			"name": "DEVICE_LOGIN_RATE_LIMIT",
-			"namespace_id": "1003",
+			"namespace_id": "2003",
 			"simple": { "limit": 10, "period": 60 },
 		},
 		{
 			"name": "AGENT_RATE_LIMIT",
-			"namespace_id": "1002",
+			"namespace_id": "2002",
 			"simple": { "limit": 120, "period": 60 },
 		},
 	],
@@ -75,34 +81,35 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "mailflare",
+			"database_name": "mailflare-aktif",
+			"database_id": "c1ff78a6-1c9f-4d0b-8f1c-bac797baf4b5",
 			"migrations_dir": "drizzle/migrations",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "BUCKET",
-			"bucket_name": "mailflare-raw",
+			"bucket_name": "mailflare-aktif-raw",
 		},
 	],
 	"queues": {
 		"producers": [
 			{
 				"binding": "INBOUND_QUEUE",
-				"queue": "mailflare-inbound",
+				"queue": "mailflare-aktif-inbound",
 			},
 			{
 				"binding": "OUTBOUND_QUEUE",
-				"queue": "mailflare-outbound",
+				"queue": "mailflare-aktif-outbound",
 			},
 			{
 				"binding": "AGENT_QUEUE",
-				"queue": "mailflare-agent",
+				"queue": "mailflare-aktif-agent",
 			},
 		],
 		"consumers": [
 			{
-				"queue": "mailflare-inbound",
+				"queue": "mailflare-aktif-inbound",
 				"max_batch_size": 5,
 				// New mail should reach the inbox at once; do not wait up to 5 s for a batch to fill.
 				"max_batch_timeout": 1,
@@ -110,14 +117,14 @@
 				"max_retries": 12,
 			},
 			{
-				"queue": "mailflare-outbound",
+				"queue": "mailflare-aktif-outbound",
 				"max_batch_size": 5,
 				// Sends wait out the undo window already; do not also wait for a batch to fill.
 				"max_batch_timeout": 1,
 				"max_retries": 3,
 			},
 			{
-				"queue": "mailflare-agent",
+				"queue": "mailflare-aktif-agent",
 				"max_batch_size": 1,
 				"max_retries": 3,
 			},
