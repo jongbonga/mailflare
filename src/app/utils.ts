@@ -18,28 +18,28 @@ export const sidebarItems: SidebarItem[] = [
 export const heroMessages: MailPreview[] = [
 	{
 		icon: MailCheck,
-		sender: "info@aktifcom.com",
+		sender: "admin@aktifcom.com",
 		subjectKey: "home.msg1.subject",
 		previewKey: "home.msg1.preview",
 		badgeKey: "home.msg1.badge",
 	},
 	{
 		icon: MailCheck,
-		sender: "helga@ecquico.consulting",
+		sender: "finance@aktifcom.com",
 		subjectKey: "home.msg2.subject",
 		previewKey: "home.msg2.preview",
 		badgeKey: "home.msg2.badge",
 	},
 	{
 		icon: MailCheck,
-		sender: "dorcas@aktifcom.com",
+		sender: "hr@aktifcom.com",
 		subjectKey: "home.msg3.subject",
 		previewKey: "home.msg3.preview",
 		badgeKey: "home.msg3.badge",
 	},
 	{
 		icon: MailCheck,
-		sender: "daf@aktifcom.com",
+		sender: "operation@aktifcom.com",
 		subjectKey: "home.msg4.subject",
 		previewKey: "home.msg4.preview",
 		badgeKey: "home.msg4.badge",
