@@ -9,6 +9,7 @@ import { useHomeAuth } from "./home-auth";
 export function HomeHeroActions() {
 	const { t } = useLanguage();
 	const hasUser = !!useHomeAuth();
+	if (!hasUser) return null;
 
 	return (
 		<div className="mt-8 flex flex-col gap-3 sm:flex-row">
