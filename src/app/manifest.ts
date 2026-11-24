@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "AKTIF Mail",
-		short_name: "AKTIF Mail",
+		name: "AktifMail",
+		short_name: "AktifMail",
 		description: "Email, anywhere.",
 		id: "/",
 		scope: "/",
