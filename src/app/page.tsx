@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { heroMessages, sidebarItems } from "./utils";
-import { Inbox, Mail, Search, ShieldCheck } from "@/components/icons";
+import { Inbox, Mail, Search } from "@/components/icons";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
@@ -80,16 +80,9 @@ export default async function HomePage() {
       <main>
         <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 pb-12 pt-8 sm:px-6 md:pt-16 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
           <div className="flex max-w-2xl flex-col justify-center">
-            <div className="mb-6 flex w-fit items-center gap-2 text-sm font-medium text-blue-800">
-              <ShieldCheck className="h-4 w-4" />
-              {t("home.badge")}
+            <div className="w-fit rounded-[2rem] bg-white p-8">
+              <img src="/aktif-logo.png" alt="AKTIF Communication" width={900} height={783} className="h-auto w-full max-w-sm" />
             </div>
-            <h1 className="max-w-[12ch] text-5xl font-semibold leading-[0.96] tracking-tight text-neutral-950 sm:text-6xl lg:text-7xl">
-              {t("home.headline")}
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-neutral-600">
-              {t("home.subheadline")}
-            </p>
             <HomeHeroActions />
           </div>
 
