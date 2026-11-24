@@ -34,6 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: appName,
 		description: "AKTIF Communication webmail",
+		openGraph: {
+			title: appName,
+			description: "AKTIF Communication webmail",
+			images: [{ url: "https://mail.aktifcom.com/og-image.png", width: 1200, height: 630 }],
+		},
 		icons: { icon: "/api/branding/icon", apple: "/apple-touch-icon.png" },
 		appleWebApp: {
 			capable: true,
