@@ -80,8 +80,8 @@ export default async function HomePage() {
       <main>
         <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 pb-12 pt-8 sm:px-6 md:pt-16 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
           <div className="flex max-w-2xl flex-col justify-center">
-            <div className="w-fit rounded-[2rem] bg-white p-8">
-              <img src="/aktif-logo.png" alt="AKTIF Communication" width={900} height={783} className="h-auto w-full max-w-sm" />
+            <div className="w-fit rounded-[2rem] p-8" style={{ background: "#fff" }}>
+              <img src="/aktif-logo.png" alt="AKTIF Communication" width={900} height={782} className="h-auto w-full max-w-sm" />
             </div>
             <HomeHeroActions />
           </div>
