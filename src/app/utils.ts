@@ -32,7 +32,7 @@ export const heroMessages: MailPreview[] = [
 	},
 	{
 		icon: MailCheck,
-		sender: "jonathan@bysebo.group",
+		sender: "dorcas@aktifcom.com",
 		subjectKey: "home.msg3.subject",
 		previewKey: "home.msg3.preview",
 		badgeKey: "home.msg3.badge",
