@@ -59,13 +59,14 @@ export async function getLicenseEntitlements(env: CloudflareEnv): Promise<Licens
 		return {
 			plan: status.plan,
 			canCustomizeBranding: status.active,
-			canManageAccounts: status.active,
+			// AKTIF patch: account management without a license, unlimited seats.
+			canManageAccounts: true,
 			canShareMailboxes: status.active && status.plan === "team",
 			accountSeatLimit: status.seatLimit,
 			canForwardEmail: status.active,
 		};
 	} catch {
-		return { plan: "community", canCustomizeBranding: false, canManageAccounts: false, canShareMailboxes: false, accountSeatLimit: 0, canForwardEmail: false };
+		return { plan: "community", canCustomizeBranding: false, canManageAccounts: true, canShareMailboxes: false, accountSeatLimit: null, canForwardEmail: false };
 	}
 }
 
