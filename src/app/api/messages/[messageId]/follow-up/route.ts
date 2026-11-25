@@ -26,7 +26,7 @@ async function loadSentMessage(request: Request, context: RouteContext) {
 		.limit(1);
 	const access = message?.mailboxId ? await getMailboxAccessLevel(db, user, message.mailboxId) : null;
 	if (!message || isOthersDraft(message, user.id) || !access?.canRead) return { error: NextResponse.json({ error: "Message not found" }, { status: 404 }) };
-	return { env, user, message };
+	return { env, user, message, oversight: !!access.oversight };
 }
 
 export async function GET(request: Request, context: RouteContext) {
@@ -39,6 +39,8 @@ export async function GET(request: Request, context: RouteContext) {
 export async function PUT(request: Request, context: RouteContext) {
 	const loaded = await loadSentMessage(request, context);
 	if ("error" in loaded) return loaded.error;
+	// AKTIF patch: the admin's read-only view of another inbox cannot change its reminders.
+	if (loaded.oversight) return NextResponse.json({ error: "You cannot change messages in this mailbox" }, { status: 403 });
 	if (loaded.message.direction !== "outbound" || loaded.message.status === "draft") {
 		return NextResponse.json({ error: "Only sent messages can have a reminder" }, { status: 400 });
 	}
@@ -56,6 +58,8 @@ export async function PUT(request: Request, context: RouteContext) {
 export async function DELETE(request: Request, context: RouteContext) {
 	const loaded = await loadSentMessage(request, context);
 	if ("error" in loaded) return loaded.error;
+	// AKTIF patch: the admin's read-only view of another inbox cannot change its reminders.
+	if (loaded.oversight) return NextResponse.json({ error: "You cannot change messages in this mailbox" }, { status: 403 });
 	const followUp = await getMessageFollowUp(loaded.env, loaded.user.id, loaded.message.id);
 	if (followUp) await updateFollowUp(loaded.env, loaded.user.id, followUp.id, { action: "dismiss" });
 	return NextResponse.json({ ok: true });

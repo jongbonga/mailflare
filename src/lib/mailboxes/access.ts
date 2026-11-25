@@ -4,6 +4,7 @@ import { domains, mailboxAccess, mailboxes, users } from "@/db/schema";
 import { getAccountStatus } from "@/lib/accounts/deletion-utils";
 import type { SessionUser } from "@/lib/auth/types";
 import { isTeamMailboxSharingEnabled } from "./access-utils";
+import { isOversightUser, type OversightUser } from "./admin-oversight";
 import type { MailboxAccessLevel, MailboxPermission } from "./types";
 
 const permissionRank: Record<MailboxPermission, number> = {
@@ -19,7 +20,7 @@ export function hasMailboxPermission(permission: MailboxPermission, required: Ma
 
 export async function getMailboxAccessLevel(
 	db: AppDatabase,
-	user: Pick<SessionUser, "id" | "role">,
+	user: OversightUser,
 	mailboxId: string,
 ): Promise<MailboxAccessLevel | null> {
 	const [mailbox] = await db.select().from(mailboxes).where(eq(mailboxes.id, mailboxId)).limit(1);
@@ -27,14 +28,20 @@ export async function getMailboxAccessLevel(
 
 	const isOwner = mailbox.userId === user.id;
 	if (isOwner) return buildAccess(mailbox, "full_access", true);
-	if (mailbox.type !== "shared" || !(await isTeamMailboxSharingEnabled(db))) return null;
+	if (mailbox.type === "shared" && (await isTeamMailboxSharingEnabled(db))) {
+		const [delegatedAccess] = await db
+			.select({ permission: mailboxAccess.permission })
+			.from(mailboxAccess)
+			.where(and(eq(mailboxAccess.mailboxId, mailbox.id), eq(mailboxAccess.userId, user.id)))
+			.limit(1);
+		if (delegatedAccess) return buildAccess(mailbox, delegatedAccess.permission, false);
+	}
 
-	const [delegatedAccess] = await db
-		.select({ permission: mailboxAccess.permission })
-		.from(mailboxAccess)
-		.where(and(eq(mailboxAccess.mailboxId, mailbox.id), eq(mailboxAccess.userId, user.id)))
-		.limit(1);
-	if (delegatedAccess) return buildAccess(mailbox, delegatedAccess.permission, false);
+	// AKTIF patch: the primary admin may read any inbox, read-only and without changing its read state.
+	if (isOversightUser(user)) {
+		const [owner] = await db.select({ deletedAt: users.deletedAt }).from(users).where(eq(users.id, mailbox.userId)).limit(1);
+		if (owner && !owner.deletedAt) return { ...buildAccess(mailbox, "read_only", false), oversight: true };
+	}
 
 	return null;
 }

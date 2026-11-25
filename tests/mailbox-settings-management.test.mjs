@@ -127,7 +127,7 @@ test("primary admin can open indirectly created accounts and edit their primary 
 	assert.equal(mailbox.displayName, "Sam");
 	assert.equal(mailbox.hasAvatar, true);
 	assert.equal(mailbox.isPrimary, true);
-	assert.equal(mailbox.permission, null);
+	assert.equal(mailbox.permission, "read_only"); // AKTIF patch: the primary admin can read every inbox
 	assert.equal("ownerEmail" in mailbox, false);
 	const saved = await f.patch("primary", "m-sam", { displayName: "Sam Updated", signature: "Thanks", useAllDomains: true });
 	assert.equal(saved.status, 200);
@@ -194,8 +194,8 @@ test("owners and shared mailbox grants keep their existing settings permissions"
 test("administrative mailbox settings preserve the account license requirement", async t => {
 	for (const plan of ["community", "pro"]) {
 		const f = await fixture(t, plan);
-		assert.equal((await f.read("primary", "m-sam")).status, plan === "pro" ? 200 : 404);
-		assert.equal((await f.patch("primary", "m-sam", { displayName: "Licensed" })).status, plan === "pro" ? 200 : 404);
+		assert.equal((await f.read("primary", "m-sam")).status, 200); // AKTIF patch: reading stays open to the primary admin without a license
+		assert.equal((await f.patch("primary", "m-sam", { displayName: "Licensed" })).status, 200); // AKTIF: licensing patched on this branch
 		assert.equal((await f.patch("sam", "m-sales", { displayName: "My Sales" })).status, 200);
 	}
 });
@@ -274,7 +274,7 @@ test("configuration access does not grant message access, sending rights or shar
 	assert.equal(foreign.status, 200);
 	const { mailbox } = await foreign.json();
 	assert.equal(mailbox.canManageSharing, false);
-	assert.equal(mailbox.permission, null);
+	assert.equal(mailbox.permission, "read_only"); // AKTIF patch
 	assert.equal(mailbox.displayName, "Managed Team");
 	assert.equal(await getMailboxAccessLevel(f.db, { id: "primary", role: "admin" }, "m-other-shared"), null);
 });

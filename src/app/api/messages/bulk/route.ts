@@ -113,18 +113,23 @@ export async function POST(request: Request) {
 		[mailboxId, await getMailboxAccessLevel(db, user, mailboxId)] as const
 	))));
 	const allowedMessageIds: string[] = [];
+	let oversightSkipped = 0;
 
 	for (const message of selectedMessages) {
 		// Another user's draft is invisible to this user, so it is never part of their selection.
 		if (!message.mailboxId || isOthersDraft(message, user.id)) continue;
 		const access = accessByMailbox.get(message.mailboxId);
-		const canUpdate = payload.action === "read" || payload.action === "unread" ? access?.canRead : access?.canManage;
+		// AKTIF patch: the admin's read-only view of another inbox never changes its read state.
+		const isReadAction = payload.action === "read" || payload.action === "unread";
+		if (isReadAction && access?.canRead && access.oversight) { oversightSkipped++; continue; }
+		const canUpdate = isReadAction ? access?.canRead : access?.canManage;
 		if (!canUpdate) continue;
 		if (folderMailboxId && !canMoveToFolder(message, folderMailboxId)) continue;
 		allowedMessageIds.push(message.id);
 	}
 
 	if (allowedMessageIds.length === 0) {
+		if (oversightSkipped > 0) return NextResponse.json({ ok: true });
 		return NextResponse.json({ error: "No accessible messages" }, { status: 404 });
 	}
 	const allowedIds = new Set(allowedMessageIds);

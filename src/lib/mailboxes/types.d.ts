@@ -12,6 +12,8 @@ export type MailboxAccessLevel = {
 	canSendAs: boolean;
 	canSendOnBehalf: boolean;
 	canManage: boolean;
+	/** AKTIF patch: read-only access the primary admin has to another account's inbox. */
+	oversight?: boolean;
 };
 
 export type AuditAction =
