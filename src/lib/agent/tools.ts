@@ -194,6 +194,8 @@ export async function runEmailTool(context: AgentToolContext, name: EmailToolNam
 		return { draftId: input.draftId, revision: input.expectedRevision, status: "pending_approval", scheduledAt: result.snapshot.scheduledAt, reviewUrl: result.reviewUrl };
 	}
 	if (name === "mark_email_read") {
+		// AKTIF patch: the admin's read-only view of another inbox never changes its read state.
+		if ((await requireAccess(context)).oversight) throw new Error("Mailbox not found or permission denied");
 		const row = await ownMessage(context, input.emailId as string);
 		if (context.origin === "chat") return { action: name, status: "pending_approval", emailId: row.id, read: input.read, emails: [publicMessage(row)] };
 		await db.update(messages).set({ read: input.read as boolean }).where(eq(messages.id, row.id));
