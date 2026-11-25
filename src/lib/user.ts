@@ -86,6 +86,8 @@ export async function markMessageAsReadForUser(env: CloudflareEnv, user: Session
 	if (!message?.mailboxId || isOthersDraft(message, user.id)) return false;
 	const access = await getMailboxAccessLevel(db, user, message.mailboxId);
 	if (!access?.canRead) return false;
+	// AKTIF patch: the admin reading someone else's inbox leaves its read state alone.
+	if (access.oversight) return true;
 	await db.update(messages).set({ read: true }).where(eq(messages.id, messageId));
 	await createAuditLog(env, {
 		actorUserId: user.id,

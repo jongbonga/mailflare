@@ -11,12 +11,15 @@ import { mailboxSchema } from "@/lib/validators";
 import { ensureMailboxDomainRouting, getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
 import { normalizeRecipientLocalPart } from "@/lib/email/recipient-address";
 import { ensurePersonalMailbox } from "./utils";
+import { listOversightMailboxes } from "@/lib/mailboxes/admin-oversight";
 
 export async function GET(request: Request) {
 	const env = getEnv();
 	const user = await requireUser(env, request);
 	const db = getDb(env);
-	const rows = await ensurePersonalMailbox(env, db, user);
+	const accessible = await ensurePersonalMailbox(env, db, user);
+	// AKTIF patch: the primary admin also sees every other inbox, read-only, in the switcher.
+	const rows = [...accessible, ...(await listOversightMailboxes(db, user, new Set(accessible.map((mailbox) => mailbox.id))))];
 	const entitlements = await getLicenseEntitlements(env);
 	return NextResponse.json({
 		mailboxes: await Promise.all(rows.map(async (mailbox) => ({
