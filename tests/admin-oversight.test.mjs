@@ -19,6 +19,7 @@ await build({
 			export * as messagesRoute from "./src/app/api/messages/route.ts";
 			export * as bulkRoute from "./src/app/api/messages/bulk/route.ts";
 			export * as readRoute from "./src/app/api/messages/[messageId]/read/route.ts";
+			export * as actionsRoute from "./src/app/api/messages/actions/route.ts";
 		`,
 		resolveDir: root,
 		sourcefile: "admin-oversight-test-entry.ts",
@@ -33,7 +34,7 @@ await build({
 	alias: { "next/headers": "next/headers.js", "next/server": "next/server.js", "cloudflare:workers": "./server/runtime/cloudflare-workers.ts" },
 	logLevel: "silent",
 });
-const { SqliteDatabase, applyMigrations, createSession, mailboxesRoute, messagesRoute, bulkRoute, readRoute } =
+const { SqliteDatabase, applyMigrations, createSession, mailboxesRoute, messagesRoute, bulkRoute, readRoute, actionsRoute } =
 	await import(pathToFileURL(join(directory, "entry.mjs")).href);
 
 async function fixture(t) {
@@ -55,7 +56,7 @@ async function fixture(t) {
 		INSERT INTO messages (id, user_id, mailbox_id, direction, from_addr, to_addr, subject, text_body, status, read, created_at)
 			VALUES ('msg-daf', 'daf', 'm-daf', 'inbound', 'client@example.net', 'daf@one.test', 'Hello Daf', 'Body', 'inbox', 0, 1);
 	`);
-	const env = { DB: database, MAILFLARE_RUNTIME: "node", APP_URL: "https://mail.test", BUCKET: { async delete() {} } };
+	const env = { DB: database, MAILFLARE_RUNTIME: "node", APP_URL: "https://mail.test", INBOUND_WEBHOOK_SECRET: "test-secret", BUCKET: { async delete() {} } };
 	globalThis.__mailflareNodeEnv = env;
 	t.after(() => { delete globalThis.__mailflareNodeEnv; });
 	const tokens = { primary: await createSession(env, "primary"), boss: await createSession(env, "other-admin"), daf: await createSession(env, "daf") };
@@ -66,7 +67,7 @@ async function fixture(t) {
 			headers: { Authorization: `Bearer ${tokens[who]}`, Origin: "https://mail.test", "Content-Type": "application/json" },
 			...(body ? { body: JSON.stringify(body) } : {}),
 		}),
-		readFlag: () => database.db.prepare("SELECT read, status FROM messages WHERE id='msg-daf'").get(),
+		readFlag: () => database.db.prepare("SELECT read, starred, status FROM messages WHERE id='msg-daf'").get(),
 	};
 }
 
@@ -117,5 +118,18 @@ test("the owner still marks their own mail read", async t => {
 	const f = await fixture(t);
 	const response = await readRoute.POST(f.request("daf", "/api/messages/msg-daf/read", "POST"), { params: Promise.resolve({ messageId: "msg-daf" }) });
 	assert.equal(response.status, 200);
+	assert.equal(f.readFlag().read, 1);
+});
+
+test("the message actions route cannot mark read or star another account's mail for the admin", async t => {
+	const f = await fixture(t);
+	for (const action of ["read", "star"]) {
+		const response = await actionsRoute.POST(f.request("primary", "/api/messages/actions", "POST", { action, messageIds: ["msg-daf"] }));
+		assert.ok(response.status < 500);
+	}
+	assert.equal(f.readFlag().read, 0);
+	assert.equal(f.readFlag().starred, 0);
+	const own = await actionsRoute.POST(f.request("daf", "/api/messages/actions", "POST", { action: "read", messageIds: ["msg-daf"] }));
+	assert.equal(own.status, 200);
 	assert.equal(f.readFlag().read, 1);
 });

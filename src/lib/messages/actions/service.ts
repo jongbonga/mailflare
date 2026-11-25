@@ -293,7 +293,8 @@ export async function applyMessageActionForUser(
 			continue;
 		}
 		const access = accessByMailbox.get(row.mailboxId);
-		const required = actionNeedsManage(action) ? access?.canManage : access?.canRead;
+		// AKTIF patch: the admin's read-only view of another inbox never changes read state or stars.
+		const required = access?.oversight ? false : actionNeedsManage(action) ? access?.canManage : access?.canRead;
 		if (!required) {
 			skipped.push({ id: row.id, reason: "forbidden" });
 			continue;
@@ -472,7 +473,7 @@ async function performUndoMessageAction(
 		const plan = planUndoRecord(
 			record,
 			current,
-			{ canRead: !!access?.canRead, canManage: !!access?.canManage },
+			{ canRead: !!access?.canRead && !access?.oversight, canManage: !!access?.canManage },
 			record.previous.folderId ? folderMailboxes.get(record.previous.folderId) : null,
 		);
 		if (!("patch" in plan)) {
