@@ -1,9 +1,16 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "mailflare",
+	// Rondpoint install: workers.dev and preview URLs off, D1 pinned. mail.rondpoint.org and mail.aktifcom.com are custom domains managed in the dashboard.
+	"workers_dev": false,
+	"preview_urls": false,
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
+	"vars": {
+		// Read-only inbox access beyond the primary admin (who sees every domain). "*" = every domain. See src/lib/mailboxes/admin-oversight.ts.
+		"MAILBOX_OVERSIGHT": "{\"admin@aktifcom.com\": [\"aktifcom.com\"]}",
+	},
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
@@ -82,6 +89,7 @@
 			"binding": "DB",
 			"database_name": "mailflare",
 			"migrations_dir": "drizzle/migrations",
+			"database_id": "31be3ca3-be3d-4978-827f-ef68e2445115",
 		},
 	],
 	"r2_buckets": [

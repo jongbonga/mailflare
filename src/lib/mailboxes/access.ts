@@ -4,7 +4,7 @@ import { domains, mailboxAccess, mailboxes, users } from "@/db/schema";
 import { getAccountStatus } from "@/lib/accounts/deletion-utils";
 import type { SessionUser } from "@/lib/auth/types";
 import { isTeamMailboxSharingEnabled } from "./access-utils";
-import { isOversightUser, type OversightUser } from "./admin-oversight";
+import { canOverseeMailboxDomain, type OversightUser } from "./admin-oversight";
 import type { MailboxAccessLevel, MailboxPermission } from "./types";
 
 const permissionRank: Record<MailboxPermission, number> = {
@@ -37,8 +37,8 @@ export async function getMailboxAccessLevel(
 		if (delegatedAccess) return buildAccess(mailbox, delegatedAccess.permission, false);
 	}
 
-	// AKTIF patch: the primary admin may read any inbox, read-only and without changing its read state.
-	if (isOversightUser(user)) {
+	// AKTIF patch: overseers (primary admin, MAILBOX_OVERSIGHT) may read inboxes in their scope, read-only and without changing read state.
+	if (await canOverseeMailboxDomain(db, user, mailbox.domainId)) {
 		const [owner] = await db.select({ deletedAt: users.deletedAt }).from(users).where(eq(users.id, mailbox.userId)).limit(1);
 		if (owner && !owner.deletedAt) return { ...buildAccess(mailbox, "read_only", false), oversight: true };
 	}

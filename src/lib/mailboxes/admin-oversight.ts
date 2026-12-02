@@ -1,22 +1,50 @@
-// AKTIF patch: the primary admin can read every inbox on this instance.
-// Access is read-only and leaves no trace for the inbox owner: the admin cannot
+// AKTIF patch: chosen accounts can read other inboxes on this instance.
+// Access is read-only and leaves no trace for the inbox owner: the viewer cannot
 // send, move, delete or star, and opening mail does not change its read state.
+//
+// Who can see what:
+// - the primary admin sees every inbox;
+// - MAILBOX_OVERSIGHT (a Worker var, JSON) adds more viewers, by sign-in email:
+//   {"admin@rondpoint.org": "*", "admin@aktifcom.com": ["aktifcom.com"]}
+//   "*" is every domain, a list limits the viewer to those domains.
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import { domains, mailboxes, users } from "@/db/schema";
 import { getAccountStatus } from "@/lib/accounts/deletion-utils";
 import type { SessionUser } from "@/lib/auth/types";
 import type { MailboxPermission } from "./types";
+import { parseOversightConfig, scopeAllowsHostname, type OversightScope } from "./admin-oversight-utils";
 
-export type OversightUser = Pick<SessionUser, "id" | "role"> & { isPrimaryAdmin?: boolean };
+export type OversightUser = Pick<SessionUser, "id" | "role"> & { email?: string; isPrimaryAdmin?: boolean };
 
-export function isOversightUser(user: OversightUser): boolean {
-	return user.role === "admin" && user.isPrimaryAdmin === true;
+function readOversightConfig(): string | undefined {
+	return (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.MAILBOX_OVERSIGHT;
 }
 
-/** Every enabled mailbox the primary admin does not own, as read-only entries for the inbox switcher. */
+/** The domains this user may read beyond their own mailboxes: "all", a set of hostnames, or null for none. */
+export function getOversightScope(user: OversightUser): OversightScope {
+	if (user.role === "admin" && user.isPrimaryAdmin === true) return "all";
+	if (!user.email) return null;
+	return parseOversightConfig(readOversightConfig()).get(user.email.trim().toLowerCase()) ?? null;
+}
+
+export function isOversightUser(user: OversightUser): boolean {
+	return getOversightScope(user) !== null;
+}
+
+/** Whether the user may read this mailbox's domain under their oversight scope. */
+export async function canOverseeMailboxDomain(db: AppDatabase, user: OversightUser, domainId: string): Promise<boolean> {
+	const scope = getOversightScope(user);
+	if (scope === null) return false;
+	if (scope === "all") return true;
+	const [domain] = await db.select({ hostname: domains.hostname }).from(domains).where(eq(domains.id, domainId)).limit(1);
+	return !!domain && scopeAllowsHostname(scope, domain.hostname);
+}
+
+/** Every enabled mailbox in the viewer's scope that they do not own, as read-only entries for the inbox switcher. */
 export async function listOversightMailboxes(db: AppDatabase, user: OversightUser, excludeIds: ReadonlySet<string>) {
-	if (!isOversightUser(user)) return [];
+	const scope = getOversightScope(user);
+	if (scope === null) return [];
 	const rows = await db
 		.select({
 			id: mailboxes.id,
@@ -44,7 +72,7 @@ export async function listOversightMailboxes(db: AppDatabase, user: OversightUse
 		// Deleted accounts stay out of reach, as they are for every other admin view.
 		.where(and(ne(mailboxes.userId, user.id), eq(mailboxes.disabled, false), isNull(users.deletedAt)));
 	return rows
-		.filter((row) => !excludeIds.has(row.id))
+		.filter((row) => !excludeIds.has(row.id) && scopeAllowsHostname(scope, row.hostname))
 		.map((row) => {
 			const { avatarKey, ownerLastSignInAt, ownerDisabled, ownerDeletedAt, ...mailbox } = row;
 			return {
