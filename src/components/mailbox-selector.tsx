@@ -25,6 +25,7 @@ import type { ProfileAvatarChangedDetail, ProfileNameChangedDetail } from "@/lib
 import { MAILBOX_AVATAR_CHANGED_EVENT } from "@/lib/mailboxes/avatar-client";
 import type { MailboxAvatarChangedDetail } from "@/lib/mailboxes/avatar-client-types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/design-system";
 import { Tooltip } from "@/components/ui/tooltip";
 import type {
 	AccountAvatarProps,
@@ -160,6 +161,16 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	const [avatarUrl, setAvatarUrl] = useState("/api/profile/avatar");
 	const [mailboxAvatarUrls, setMailboxAvatarUrls] = useState<Record<string, string>>({});
 	const [inboxesOpen, setInboxesOpen] = useState(false);
+	// AKTIF patch: domain sections in the inbox list start collapsed, like the list itself.
+	const [openDomains, setOpenDomains] = useState<Set<string>>(() => new Set());
+	function toggleDomain(key: string) {
+		setOpenDomains((current) => {
+			const next = new Set(current);
+			if (next.has(key)) next.delete(key);
+			else next.add(key);
+			return next;
+		});
+	}
 	const [browserAccounts, setBrowserAccounts] = useState<BrowserAccount[]>([]);
 	const hydrated = useSyncExternalStore(subscribeNothing, hydratedOnClient, hydratedOnServer);
 
@@ -372,31 +383,54 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 									{t("account.inboxes", { count: otherMailboxes.length })}
 									<ChevronDown size={16} className={`transition-transform ${inboxesOpen ? "rotate-180" : ""}`} />
 								</button>
-								{/* AKTIF patch: inboxes grouped by domain, read-only (oversight) domains last. */}
-								{inboxesOpen && groupMailboxesByDomain(otherMailboxes).map((group) => (
-									<div key={`${group.readOnly ? "ro" : "own"}:${group.hostname}`} role="group" aria-label={group.hostname}>
-										<p className="flex items-center gap-1.5 px-4 pb-1 pt-3 text-xs font-semibold text-fg-muted">
-											<span className="truncate">{group.hostname}</span>
-											{group.readOnly && <span className="shrink-0 font-normal">· {t("account.readOnlyInbox")}</span>}
-										</p>
-										{group.mailboxes.map((mailbox) => {
-											const mailboxCount = counts.mailboxes.find((count) => count.mailboxId === mailbox.id);
-											return (
-												<MailboxAccountRow
-													key={mailbox.id}
-													mailbox={mailbox}
-													unread={mailboxCount?.unread ?? 0}
-													avatarUrl={mailboxAvatarUrls[mailbox.id]}
-													onSelect={() => {
-														setSelectedMailbox(mailbox);
-														setOpen(false);
-														router.push("/inbox");
-													}}
-												/>
-											);
-										})}
-									</div>
-								))}
+								{/* AKTIF patch: inboxes grouped by domain in collapsible sections, read-only (oversight) domains last. */}
+								{inboxesOpen && groupMailboxesByDomain(otherMailboxes).map((group) => {
+									const key = `${group.readOnly ? "ro" : "own"}:${group.hostname}`;
+									const domainOpen = openDomains.has(key);
+									const unread = group.mailboxes.reduce((sum, mailbox) => sum + (counts.mailboxes.find((count) => count.mailboxId === mailbox.id)?.unread ?? 0), 0);
+									return (
+										<div key={key} role="group" aria-label={group.hostname}>
+											<Button
+												variant="ghost"
+												size="sm"
+												onClick={() => toggleDomain(key)}
+												aria-expanded={domainOpen}
+												className="mt-1 w-full justify-between px-3 text-xs font-semibold text-fg-muted"
+											>
+												<span className="flex min-w-0 items-center gap-1.5">
+													<span className="truncate">{group.hostname}</span>
+													<span className="shrink-0 font-normal">({group.mailboxes.length})</span>
+													{group.readOnly && (
+														<span className="flex shrink-0 items-center gap-1 font-normal">
+															<Eye className="h-3.5 w-3.5" aria-hidden="true" />
+															{t("account.readOnlyInbox")}
+														</span>
+													)}
+												</span>
+												<span className="flex shrink-0 items-center gap-2">
+													{!domainOpen && unread > 0 && <span className="font-semibold text-fg-body">{unread > 99 ? "99+" : unread}</span>}
+													<ChevronDown size={16} className={`transition-transform ${domainOpen ? "rotate-180" : ""}`} />
+												</span>
+											</Button>
+											{domainOpen && group.mailboxes.map((mailbox) => {
+												const mailboxCount = counts.mailboxes.find((count) => count.mailboxId === mailbox.id);
+												return (
+													<MailboxAccountRow
+														key={mailbox.id}
+														mailbox={mailbox}
+														unread={mailboxCount?.unread ?? 0}
+														avatarUrl={mailboxAvatarUrls[mailbox.id]}
+														onSelect={() => {
+															setSelectedMailbox(mailbox);
+															setOpen(false);
+															router.push("/inbox");
+														}}
+													/>
+												);
+											})}
+										</div>
+									);
+								})}
 							</div>
 						)}
 					</div>
