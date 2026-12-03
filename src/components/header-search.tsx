@@ -30,9 +30,9 @@ export function HeaderSearch({ value, onChange, label, placeholder, onSubmit, tr
 			<form
 				role="search"
 				onSubmit={(event) => { event.preventDefault(); onSubmit?.(); }}
-				className={clsx("h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-[#eaf1fb] px-4 text-neutral-600 focus-within:ring-2 focus-within:ring-blue-500/30 transition-all md:flex", expanded ? "flex max-md:fixed max-md:inset-x-2 max-md:top-2 max-md:z-[60] max-md:shadow-md" : "max-md:hidden")}
+				className={clsx("h-10 min-w-0 max-w-2xl flex-1 items-center gap-2.5 rounded-xl bg-[#efefec] px-3.5 text-neutral-500 focus-within:ring-1 focus-within:ring-neutral-300 transition-all md:flex", expanded ? "flex max-md:fixed max-md:inset-x-2 max-md:top-2 max-md:z-[60] max-md:shadow-md" : "max-md:hidden")}
 			>
-				<Search className="h-5 w-5 shrink-0" />
+				<Search className="h-4 w-4 shrink-0" />
 				<Input
 					ref={inputRef}
 					{...inputProps}
@@ -41,7 +41,7 @@ export function HeaderSearch({ value, onChange, label, placeholder, onSubmit, tr
 					onChange={(event) => onChange(event.target.value)}
 					aria-label={label}
 					placeholder={placeholder ?? label}
-					className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-neutral-800 outline-none! shadow-none! border-none! placeholder:text-neutral-500"
+					className="h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-800 outline-none! shadow-none! border-none! placeholder:text-neutral-500"
 				/>
 				{trailing}
 			</form>

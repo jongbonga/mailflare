@@ -89,7 +89,7 @@ function NavToggle({ expanded, onClick, collapsedLabel, expandedLabel }: { expan
       type="button"
       onClick={onClick}
       aria-expanded={expanded}
-      className="flex h-9 w-full items-center rounded-r-full pl-[52px] text-left text-sm text-neutral-700 transition-colors hover:bg-stone-200/60 max-md:min-h-11 max-md:pl-14 max-md:text-base"
+      className="mx-3 flex h-9 w-[calc(100%-1.5rem)] items-center rounded-lg px-3 text-left text-sm text-neutral-500 transition-colors hover:bg-neutral-200/50 hover:text-neutral-900 max-md:min-h-11 max-md:text-base"
     >
       {expanded ? (expandedLabel ?? t("navigation.less")) : (collapsedLabel ?? t("navigation.more"))}
     </button>

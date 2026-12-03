@@ -132,7 +132,7 @@ function MessageListRow({
 			<div
 				role={swipeable ? undefined : "listitem"}
 				className={`group grid grid-cols-[20px_minmax(0,1fr)] gap-3 border-l-2 px-4 py-3 transition-colors ${active
-					? "border-l-blue-600 bg-blue-50"
+					? "border-l-transparent bg-neutral-100"
 					: selected
 						? "border-l-transparent bg-neutral-50"
 						: "border-l-transparent hover:bg-neutral-50"
@@ -147,7 +147,7 @@ function MessageListRow({
 				<Checkbox
 					checked={selected}
 					onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-					className="mt-1 h-4 w-4 rounded border-neutral-300"
+					className="mt-1 h-4 w-4 rounded border-neutral-300 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 checked:opacity-100"
 					aria-label={t("list.selectFrom", { sender: party })}
 				/>
 				<Link href={href} onClick={config.folder === "drafts" ? undefined : onMessageNavigate} aria-current={active ? "true" : undefined} className="min-w-0">
@@ -200,7 +200,7 @@ function MessageListRow({
 	}
 
 	const className =
-		`group relative grid min-h-12 w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left text-sm hover:z-10 hover:bg-[#f2f6fc] hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-blue-600 ${active || selected ? "bg-blue-50" : ""
+		`group relative grid min-h-12 w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left text-sm hover:z-10 hover:bg-[#f4f4f2] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-blue-600 ${active || selected ? "bg-neutral-100" : ""
 		} ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`;
 	const content = (
 		<>
@@ -210,7 +210,7 @@ function MessageListRow({
 						type="button"
 						variant="ghost"
 						size="sm"
-						className="relative z-10"
+						className={clsx("relative z-10 transition-opacity", !starred && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
 						onClick={() => {
 							void toggleMessageStar(message.id).then((result) => setStarred(result.starred));
 						}}
@@ -222,7 +222,7 @@ function MessageListRow({
 				</Tooltip>
 			)}
 			{(config.folder !== "inbox" || message.direction !== "inbound") && (
-				<Icon className="h-4 w-4 text-neutral-300" />
+				<Icon aria-hidden="true" className="h-4 w-4 text-neutral-300 opacity-0" />
 			)}
 			<span className={clsx(unread && "font-semibold", getMessagePartyClassName(rowMessage, config.folder))}>
 				{unread && <span className="sr-only">{t("list.unread")} </span>}
@@ -262,7 +262,7 @@ function MessageListRow({
 				<Checkbox
 					checked={selected}
 					onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-					className="relative z-10 h-4 w-4 rounded border-neutral-300"
+					className="relative z-10 h-4 w-4 rounded border-neutral-300 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 checked:opacity-100"
 					aria-label={t("list.selectMessage")}
 				/>
 				{content}
@@ -284,7 +284,7 @@ function MessageListRow({
 			<Checkbox
 				checked={selected}
 				onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-				className="relative z-10 h-4 w-4 rounded border-neutral-300"
+				className="relative z-10 h-4 w-4 rounded border-neutral-300 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 checked:opacity-100"
 				aria-label={t("list.selectFrom", { sender: party })}
 			/>
 			{content}

@@ -4,13 +4,27 @@
 
 :root {
 	--color-neutral-500: #6b6b6b;
-	--background: #f6f8fc;
-	--foreground: #202124;
+	--background: #fafaf9;
+	--foreground: #1a1a1a;
 	--card: #ffffff;
-	--muted: #eef3fb;
-	--border: #dadce0;
-	--primary: #0b57d0;
+	--muted: #f2f2f0;
+	--border: #e4e4e0;
+	--primary: #1a1a1a;
 	--primary-foreground: #ffffff;
+	/* Minimal theme: one ink accent instead of blue. Screens use the Tailwind
+	   blue scale for selection, primary buttons and links, so remapping it here
+	   turns every one of them monochrome without touching the components. */
+	--color-blue-50: #f4f4f2;
+	--color-blue-100: #ebebe8;
+	--color-blue-200: #dcdcd8;
+	--color-blue-300: #c2c2bc;
+	--color-blue-400: #8f8f88;
+	--color-blue-500: #5c5c55;
+	--color-blue-600: #1a1a1a;
+	--color-blue-700: #000000;
+	--color-blue-800: #1a1a1a;
+	--color-blue-900: #1a1a1a;
+	--color-blue-950: #111111;
 }
 
 @theme inline {
@@ -230,25 +244,25 @@ button {
    (theme-utils.ts). */
 .dark {
 	color-scheme: dark;
-	--background: #202124;
-	--foreground: #e8eaed;
-	--card: #292a2d;
-	--muted: #303134;
-	--border: #3c4043;
-	--primary: #8ab4f8;
-	--primary-foreground: #202124;
-	--color-white: #292a2d;
+	--background: #141413;
+	--foreground: #ecece8;
+	--card: #1c1c1b;
+	--muted: #232322;
+	--border: #2e2e2c;
+	--primary: #ededea;
+	--primary-foreground: #141413;
+	--color-white: #1c1c1b;
 	--color-black: #000;
-	--color-neutral-50: #303134;
-	--color-neutral-100: #35363a;
-	--color-neutral-200: #3c4043;
-	--color-neutral-300: #5f6368;
-	--color-neutral-400: #9aa0a6;
-	--color-neutral-500: #a8aeb4;
-	--color-neutral-600: #bdc1c6;
-	--color-neutral-700: #dadce0;
-	--color-neutral-800: #e8eaed;
-	--color-neutral-900: #f1f3f4;
+	--color-neutral-50: #222221;
+	--color-neutral-100: #272726;
+	--color-neutral-200: #2e2e2c;
+	--color-neutral-300: #4a4a47;
+	--color-neutral-400: #8a8a85;
+	--color-neutral-500: #a3a39d;
+	--color-neutral-600: #bdbdb7;
+	--color-neutral-700: #d6d6d0;
+	--color-neutral-800: #e6e6e1;
+	--color-neutral-900: #f0f0ec;
 	--color-neutral-950: #ffffff;
 	--color-gray-50: #303134;
 	--color-gray-100: #35363a;
@@ -261,16 +275,16 @@ button {
 	--color-gray-800: #e8eaed;
 	--color-gray-900: #f1f3f4;
 	--color-gray-950: #ffffff;
-	--color-stone-50: #303134;
-	--color-stone-100: #35363a;
-	--color-stone-200: #3c4043;
-	--color-stone-300: #5f6368;
-	--color-stone-400: #80868b;
-	--color-stone-500: #9aa0a6;
-	--color-stone-600: #bdc1c6;
-	--color-stone-700: #dadce0;
-	--color-stone-800: #e8eaed;
-	--color-stone-900: #f1f3f4;
+	--color-stone-50: #222221;
+	--color-stone-100: #272726;
+	--color-stone-200: #2e2e2c;
+	--color-stone-300: #4a4a47;
+	--color-stone-400: #8a8a85;
+	--color-stone-500: #a3a39d;
+	--color-stone-600: #bdbdb7;
+	--color-stone-700: #d6d6d0;
+	--color-stone-800: #e6e6e1;
+	--color-stone-900: #f0f0ec;
 	--color-stone-950: #ffffff;
 	--color-zinc-50: #303134;
 	--color-zinc-100: #35363a;
@@ -294,17 +308,17 @@ button {
 	--color-slate-800: #e8eaed;
 	--color-slate-900: #f1f3f4;
 	--color-slate-950: #ffffff;
-	--color-blue-50: #2c3d57;
-	--color-blue-100: #33486a;
-	--color-blue-200: oklch(42.4% 0.199 265.638);
-	--color-blue-300: oklch(48.8% 0.243 264.376);
-	--color-blue-400: oklch(54.6% 0.245 262.881);
-	--color-blue-500: oklch(62.3% 0.214 259.815);
-	--color-blue-600: oklch(70.7% 0.165 254.624);
-	--color-blue-700: oklch(80.9% 0.105 251.813);
-	--color-blue-800: oklch(88.2% 0.059 254.128);
-	--color-blue-900: oklch(93.2% 0.032 255.585);
-	--color-blue-950: oklch(97% 0.014 254.604);
+	--color-blue-50: #232322;
+	--color-blue-100: #2a2a28;
+	--color-blue-200: #353533;
+	--color-blue-300: #4a4a47;
+	--color-blue-400: #8a8a85;
+	--color-blue-500: #b8b8b2;
+	--color-blue-600: #e6e6e1;
+	--color-blue-700: #f0f0ec;
+	--color-blue-800: #f5f5f2;
+	--color-blue-900: #fafaf9;
+	--color-blue-950: #ffffff;
 	--color-red-50: oklch(25.8% 0.092 26.042);
 	--color-red-100: oklch(39.6% 0.141 25.723);
 	--color-red-200: oklch(44.4% 0.177 26.899);
@@ -478,8 +492,10 @@ button {
 /* Dark chips with white text (tooltip, compose header): the chip turns light, the text turns dark */
 .dark .bg-neutral-900.text-white, .dark .bg-neutral-800.text-white, .dark .bg-neutral-950.text-white { color: var(--color-neutral-50); }
 /* Buttons and highlights with white text keep their original saturated background, not the inverted one */
-.dark .bg-blue-600 { background-color: oklch(54.6% 0.245 262.881); }
-.dark .bg-blue-700, .dark .hover\:bg-blue-700:hover { background-color: oklch(48.8% 0.243 264.376); }
+.dark .bg-blue-600 { background-color: #ededea; }
+.dark .bg-blue-700, .dark .hover\:bg-blue-700:hover { background-color: #ffffff; }
+/* The ink accent turns light in dark mode, so its label turns dark */
+.dark .bg-blue-600.text-white, .dark .bg-blue-600 .text-white { color: #141413; fill: #141413; }
 .dark .bg-red-600 { background-color: oklch(57.7% 0.245 27.325); }
 .dark .bg-red-700, .dark .hover\:bg-red-700:hover { background-color: oklch(50.5% 0.213 27.518); }
 .dark .bg-green-600 { background-color: oklch(62.7% 0.194 149.214); }
@@ -489,12 +505,12 @@ button {
 .dark .bg-pink-600 { background-color: oklch(59.2% 0.249 0.584); }
 .dark .bg-orange-600 { background-color: oklch(64.6% 0.222 41.116); }
 /* Fixed-hex backgrounds (page, panels) and their hover: variants (inbox rows, mailbox selector) */
-.dark .bg-\[\#f6f8fc\], .dark .bg-\[\#f7f9fc\] { background-color: #202124; }
-.dark .bg-\[\#f2f6fc\], .dark .bg-\[\#f1f4fa\], .dark .bg-\[\#f0f3f9\] { background-color: #303134; }
-.dark .bg-\[\#eef3fb\], .dark .bg-\[\#eaf1fb\], .dark .bg-\[\#e6ecf6\] { background-color: #383a3e; }
-.dark .hover\:bg-\[\#f2f6fc\]:hover,
-.dark .bg-\[\#f2f6fc\] { background-color: #35363a; }
-.dark .hover\:bg-\[\#e6ecf6\]:hover { background-color: #3c4043; }
+.dark .bg-\[\#fafaf9\], .dark .bg-\[\#fafaf8\] { background-color: #141413; }
+.dark .bg-\[\#f4f4f2\], .dark .bg-\[\#f5f5f3\], .dark .bg-\[\#f5f5f2\] { background-color: #1f1f1e; }
+.dark .bg-\[\#f2f2f0\], .dark .bg-\[\#efefec\], .dark .bg-\[\#e9e9e6\] { background-color: #262625; }
+.dark .hover\:bg-\[\#f4f4f2\]:hover,
+.dark .bg-\[\#f4f4f2\] { background-color: #232322; }
+.dark .hover\:bg-\[\#e9e9e6\]:hover { background-color: #2a2a28; }
 /* Soft shadows turn dark */
 .dark .shadow-neutral-200, .dark .shadow-neutral-300 { --tw-shadow-color: rgb(0 0 0 / 0.6); }
 /* HTML emails assume a white background: keep them on light "paper" inside the dark theme */
