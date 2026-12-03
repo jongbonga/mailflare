@@ -430,6 +430,7 @@
 	"avatar.uploadFailed": "Échec de l'importation",
 	"avatar.removeFailed": "Impossible de supprimer la photo de profil",
 	"account.sharedInbox": "Boîte partagée",
+	"account.readOnlyInbox": "Lecture seule",
 	"account.openMenu": "Ouvrir le menu du compte",
 	"account.fallbackName": "Compte",
 	"account.calendar": "Agenda",

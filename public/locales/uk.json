@@ -435,6 +435,7 @@
 	"avatar.uploadFailed": "Не вдалося завантажити",
 	"avatar.removeFailed": "Не вдалося видалити фото профілю",
 	"account.sharedInbox": "Спільні вхідні",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Відкрити меню облікового запису",
 	"account.fallbackName": "Обліковий запис",
 	"account.calendar": "Календар",

@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "اپ لوڈ ناکام رہا",
 	"avatar.removeFailed": "پروفائل تصویر ہٹائی نہیں جا سکی",
 	"account.sharedInbox": "مشترکہ ان باکس",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "اکاؤنٹ مینو کھولیں",
 	"account.fallbackName": "اکاؤنٹ",
 	"account.calendar": "کیلنڈر",

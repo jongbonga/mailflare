@@ -424,6 +424,7 @@
 	"avatar.uploadFailed": "Muat naik gagal",
 	"avatar.removeFailed": "Tidak dapat mengalih keluar gambar profil",
 	"account.sharedInbox": "Peti masuk dikongsi",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Buka menu akaun",
 	"account.fallbackName": "Akaun",
 	"account.calendar": "Kalendar",

@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "അപ്‌ലോഡ് പരാജയപ്പെട്ടു",
 	"avatar.removeFailed": "പ്രൊഫൈൽ ചിത്രം നീക്കാൻ കഴിഞ്ഞില്ല",
 	"account.sharedInbox": "പങ്കിട്ട ഇൻബോക്സ്",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "അക്കൗണ്ട് മെനു തുറക്കുക",
 	"account.fallbackName": "അക്കൗണ്ട്",
 	"account.calendar": "കലണ്ടർ",

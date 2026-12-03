@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "আপলোড ব্যর্থ হয়েছে",
 	"avatar.removeFailed": "প্রোফাইল ছবি সরানো যায়নি",
 	"account.sharedInbox": "শেয়ার করা ইনবক্স",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "অ্যাকাউন্ট মেনু খুলুন",
 	"account.fallbackName": "অ্যাকাউন্ট",
 	"account.calendar": "ক্যালেন্ডার",

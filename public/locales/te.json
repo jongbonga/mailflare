@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "అప్‌లోడ్ విఫలమైంది",
 	"avatar.removeFailed": "ప్రొఫైల్ చిత్రాన్ని తీసివేయలేకపోయాం",
 	"account.sharedInbox": "షేర్ చేసిన ఇన్‌బాక్స్",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "ఖాతా మెనూను తెరవండి",
 	"account.fallbackName": "ఖాతా",
 	"account.calendar": "క్యాలెండర్",

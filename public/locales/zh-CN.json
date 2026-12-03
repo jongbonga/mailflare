@@ -420,6 +420,7 @@
 	"avatar.uploadFailed": "上传失败",
 	"avatar.removeFailed": "无法移除头像",
 	"account.sharedInbox": "共享收件箱",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "打开账户菜单",
 	"account.fallbackName": "账户",
 	"account.calendar": "日历",

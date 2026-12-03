@@ -420,6 +420,7 @@
 	"avatar.uploadFailed": "Gagal mengunggah",
 	"avatar.removeFailed": "Tidak dapat menghapus foto profil",
 	"account.sharedInbox": "Kotak masuk bersama",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Buka menu akun",
 	"account.fallbackName": "Akun",
 	"account.calendar": "Kalender",

@@ -416,6 +416,7 @@
 	"avatar.uploadFailed": "Yükleme başarısız oldu",
 	"avatar.removeFailed": "Profil fotoğrafı kaldırılamadı",
 	"account.sharedInbox": "Paylaşılan gelen kutusu",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Hesap menüsünü aç",
 	"account.fallbackName": "Hesap",
 	"account.calendar": "Takvim",

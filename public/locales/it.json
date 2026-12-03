@@ -430,6 +430,7 @@
 	"avatar.uploadFailed": "Caricamento non riuscito",
 	"avatar.removeFailed": "Impossibile rimuovere l'immagine del profilo",
 	"account.sharedInbox": "Posta in arrivo condivisa",
+	"account.readOnlyInbox": "Sola lettura",
 	"account.openMenu": "Apri il menu dell'account",
 	"account.fallbackName": "Account",
 	"account.calendar": "Calendario",

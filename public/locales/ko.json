@@ -424,6 +424,7 @@
 	"avatar.uploadFailed": "업로드 실패",
 	"avatar.removeFailed": "프로필 사진을 제거할 수 없습니다",
 	"account.sharedInbox": "공유 받은편지함",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "계정 메뉴 열기",
 	"account.fallbackName": "계정",
 	"account.calendar": "캘린더",

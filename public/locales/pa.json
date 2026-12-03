@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "ਅੱਪਲੋਡ ਅਸਫਲ",
 	"avatar.removeFailed": "ਪ੍ਰੋਫ਼ਾਈਲ ਫੋਟੋ ਹਟਾਈ ਨਹੀਂ ਜਾ ਸਕੀ",
 	"account.sharedInbox": "ਸਾਂਝਾ ਇਨਬਾਕਸ",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "ਖਾਤਾ ਮੀਨੂ ਖੋਲ੍ਹੋ",
 	"account.fallbackName": "ਖਾਤਾ",
 	"account.calendar": "ਕੈਲੰਡਰ",

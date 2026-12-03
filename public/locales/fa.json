@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "بارگذاری ناموفق بود",
 	"avatar.removeFailed": "حذف تصویر نمایه ممکن نشد",
 	"account.sharedInbox": "صندوق ورودی مشترک",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "باز کردن منوی حساب",
 	"account.fallbackName": "حساب",
 	"account.calendar": "تقویم",

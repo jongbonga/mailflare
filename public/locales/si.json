@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "උඩුගත කිරීම අසාර්ථකයි",
 	"avatar.removeFailed": "පැතිකඩ පින්තූරය ඉවත් කළ නොහැක",
 	"account.sharedInbox": "බෙදාගත් එන ලිපි",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "ගිණුම් මෙනුව විවෘත කරන්න",
 	"account.fallbackName": "ගිණුම",
 	"account.calendar": "දින දර්ශනය",

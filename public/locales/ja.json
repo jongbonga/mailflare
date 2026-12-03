@@ -420,6 +420,7 @@
 	"avatar.uploadFailed": "アップロードに失敗しました",
 	"avatar.removeFailed": "プロフィール画像を削除できません",
 	"account.sharedInbox": "共有受信トレイ",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "アカウントメニューを開く",
 	"account.fallbackName": "アカウント",
 	"account.calendar": "カレンダー",

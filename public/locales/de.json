@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "Hochladen fehlgeschlagen",
 	"avatar.removeFailed": "Das Profilbild konnte nicht entfernt werden",
 	"account.sharedInbox": "Gemeinsames Postfach",
+	"account.readOnlyInbox": "Nur lesen",
 	"account.openMenu": "Kontomenü öffnen",
 	"account.fallbackName": "Konto",
 	"account.calendar": "Kalender",

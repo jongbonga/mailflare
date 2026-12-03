@@ -435,6 +435,7 @@
 	"avatar.uploadFailed": "Не удалось загрузить",
 	"avatar.removeFailed": "Не удалось удалить фото профиля",
 	"account.sharedInbox": "Общий ящик",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Открыть меню аккаунта",
 	"account.fallbackName": "Аккаунт",
 	"account.calendar": "Календарь",

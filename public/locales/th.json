@@ -424,6 +424,7 @@
 	"avatar.uploadFailed": "อัปโหลดไม่สำเร็จ",
 	"avatar.removeFailed": "ไม่สามารถลบรูปโปรไฟล์ได้",
 	"account.sharedInbox": "กล่องจดหมายเข้าที่แชร์",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "เปิดเมนูบัญชี",
 	"account.fallbackName": "บัญชี",
 	"account.calendar": "ปฏิทิน",

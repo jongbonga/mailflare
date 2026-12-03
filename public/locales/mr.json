@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "अपलोड अयशस्वी झाले",
 	"avatar.removeFailed": "प्रोफाइल चित्र काढता आले नाही",
 	"account.sharedInbox": "सामायिक इनबॉक्स",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "खाते मेनू उघडा",
 	"account.fallbackName": "खाते",
 	"account.calendar": "कॅलेंडर",

@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "अपलोड विफल रहा",
 	"avatar.removeFailed": "प्रोफ़ाइल तस्वीर हटाई नहीं जा सकी",
 	"account.sharedInbox": "साझा इनबॉक्स",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "खाता मेन्यू खोलें",
 	"account.fallbackName": "खाता",
 	"account.calendar": "कैलेंडर",

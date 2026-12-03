@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "Ɗorawa ya gaza",
 	"avatar.removeFailed": "Ba a iya cire hoton bayanan ba",
 	"account.sharedInbox": "Akwatin saƙo na tarayya",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Buɗe menu na asusu",
 	"account.fallbackName": "Asusu",
 	"account.calendar": "Kalanda",

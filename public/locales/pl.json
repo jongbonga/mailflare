@@ -435,6 +435,7 @@
 	"avatar.uploadFailed": "Przesyłanie nie powiodło się",
 	"avatar.removeFailed": "Nie można usunąć zdjęcia profilowego",
 	"account.sharedInbox": "Współdzielone odebrane",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Otwórz menu konta",
 	"account.fallbackName": "Konto",
 	"account.calendar": "Kalendarz",

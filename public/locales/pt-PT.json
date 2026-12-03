@@ -430,6 +430,7 @@
 	"avatar.uploadFailed": "Falha no envio",
 	"avatar.removeFailed": "Não foi possível remover a foto de perfil",
 	"account.sharedInbox": "Caixa partilhada",
+	"account.readOnlyInbox": "Só leitura",
 	"account.openMenu": "Abrir menu da conta",
 	"account.fallbackName": "Conta",
 	"account.calendar": "Calendário",

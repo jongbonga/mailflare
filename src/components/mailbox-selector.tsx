@@ -3,7 +3,7 @@ import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog"
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
+import { Check, ChevronDown, Eye, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
@@ -36,6 +36,7 @@ import {
 	getAccountInitial,
 	getMailboxAddress,
 	getMailboxName,
+	groupMailboxesByDomain,
 	isAdminPath,
 } from "./mailbox-selector-utils";
 
@@ -126,6 +127,13 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 						<Tooltip label={t("account.sharedInbox")}>
 							<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">
 								<UsersRound className="h-3.5 w-3.5" />
+							</span>
+						</Tooltip>
+					)}
+					{mailbox.oversight && (
+						<Tooltip label={t("account.readOnlyInbox")}>
+							<span title={t("account.readOnlyInbox")} aria-label={t("account.readOnlyInbox")} className="shrink-0 text-fg-muted">
+								<Eye className="h-3.5 w-3.5" />
 							</span>
 						</Tooltip>
 					)}
@@ -364,22 +372,31 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 									{t("account.inboxes", { count: otherMailboxes.length })}
 									<ChevronDown size={16} className={`transition-transform ${inboxesOpen ? "rotate-180" : ""}`} />
 								</button>
-								{inboxesOpen && otherMailboxes.map((mailbox) => {
-									const mailboxCount = counts.mailboxes.find((count) => count.mailboxId === mailbox.id);
-									return (
-										<MailboxAccountRow
-											key={mailbox.id}
-											mailbox={mailbox}
-											unread={mailboxCount?.unread ?? 0}
-											avatarUrl={mailboxAvatarUrls[mailbox.id]}
-											onSelect={() => {
-												setSelectedMailbox(mailbox);
-												setOpen(false);
-												router.push("/inbox");
-											}}
-										/>
-									);
-								})}
+								{/* AKTIF patch: inboxes grouped by domain, read-only (oversight) domains last. */}
+								{inboxesOpen && groupMailboxesByDomain(otherMailboxes).map((group) => (
+									<div key={`${group.readOnly ? "ro" : "own"}:${group.hostname}`} role="group" aria-label={group.hostname}>
+										<p className="flex items-center gap-1.5 px-4 pb-1 pt-3 text-xs font-semibold text-fg-muted">
+											<span className="truncate">{group.hostname}</span>
+											{group.readOnly && <span className="shrink-0 font-normal">· {t("account.readOnlyInbox")}</span>}
+										</p>
+										{group.mailboxes.map((mailbox) => {
+											const mailboxCount = counts.mailboxes.find((count) => count.mailboxId === mailbox.id);
+											return (
+												<MailboxAccountRow
+													key={mailbox.id}
+													mailbox={mailbox}
+													unread={mailboxCount?.unread ?? 0}
+													avatarUrl={mailboxAvatarUrls[mailbox.id]}
+													onSelect={() => {
+														setSelectedMailbox(mailbox);
+														setOpen(false);
+														router.push("/inbox");
+													}}
+												/>
+											);
+										})}
+									</div>
+								))}
 							</div>
 						)}
 					</div>

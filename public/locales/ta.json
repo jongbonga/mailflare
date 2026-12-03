@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "பதிவேற்றம் தோல்வி",
 	"avatar.removeFailed": "சுயவிவரப் படத்தை அகற்ற இயலவில்லை",
 	"account.sharedInbox": "பகிரப்பட்ட இன்பாக்ஸ்",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "கணக்கு மெனுவைத் திற",
 	"account.fallbackName": "கணக்கு",
 	"account.calendar": "நாட்காட்டி",

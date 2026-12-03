@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "Uploaden mislukt",
 	"avatar.removeFailed": "Profielfoto kan niet worden verwijderd",
 	"account.sharedInbox": "Gedeeld postvak IN",
+	"account.readOnlyInbox": "Alleen lezen",
 	"account.openMenu": "Accountmenu openen",
 	"account.fallbackName": "Account",
 	"account.calendar": "Agenda",

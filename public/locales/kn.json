@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ",
 	"avatar.removeFailed": "ಪ್ರೊಫೈಲ್ ಚಿತ್ರವನ್ನು ತೆಗೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
 	"account.sharedInbox": "ಹಂಚಿದ ಇನ್‌ಬಾಕ್ಸ್",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "ಖಾತೆ ಮೆನು ತೆರೆಯಿರಿ",
 	"account.fallbackName": "ಖಾತೆ",
 	"account.calendar": "ಕ್ಯಾಲೆಂಡರ್",

@@ -55,6 +55,7 @@ export async function fetchMailboxOptions(force = false): Promise<MailboxOption[
 				hasAvatar: m.hasAvatar,
 				type: m.type,
 				permission: m.permission,
+				oversight: m.oversight,
 				isPrimary: m.isPrimary,
 				senderAddresses: m.senderAddresses,
 			}));

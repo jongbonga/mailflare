@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "અપલોડ નિષ્ફળ",
 	"avatar.removeFailed": "પ્રોફાઇલ ફોટો દૂર કરી શકાયો નથી",
 	"account.sharedInbox": "શેર કરેલ ઇનબૉક્સ",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "એકાઉન્ટ મેનૂ ખોલો",
 	"account.fallbackName": "એકાઉન્ટ",
 	"account.calendar": "કૅલેન્ડર",

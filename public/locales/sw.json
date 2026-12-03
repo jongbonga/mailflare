@@ -425,6 +425,7 @@
 	"avatar.uploadFailed": "Kupakia kumeshindwa",
 	"avatar.removeFailed": "Imeshindwa kuondoa picha ya wasifu",
 	"account.sharedInbox": "Kikasha kilichoshirikiwa",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Fungua menyu ya akaunti",
 	"account.fallbackName": "Akaunti",
 	"account.calendar": "Kalenda",

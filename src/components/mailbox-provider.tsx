@@ -40,6 +40,8 @@ export type MailboxOption = {
 	type?: "personal" | "shared";
 	permission?: "read_only" | "send_as" | "send_on_behalf" | "full_access";
 	isPrimary?: boolean;
+	/** AKTIF patch: a read-only view of someone else's inbox (primary admin or MAILBOX_OVERSIGHT). */
+	oversight?: boolean;
 	senderAddresses?: string[];
 };
 

@@ -428,6 +428,7 @@
 	"avatar.uploadFailed": "Upload failed",
 	"avatar.removeFailed": "Unable to remove profile picture",
 	"account.sharedInbox": "Shared inbox",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Open account menu",
 	"account.fallbackName": "Account",
 	"account.calendar": "Calendar",

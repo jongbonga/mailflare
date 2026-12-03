@@ -420,6 +420,7 @@
 	"avatar.uploadFailed": "Tải lên thất bại",
 	"avatar.removeFailed": "Không thể gỡ ảnh hồ sơ",
 	"account.sharedInbox": "Hộp thư đến dùng chung",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "Mở menu tài khoản",
 	"account.fallbackName": "Tài khoản",
 	"account.calendar": "Lịch",

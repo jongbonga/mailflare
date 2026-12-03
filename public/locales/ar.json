@@ -445,6 +445,7 @@
 	"avatar.uploadFailed": "فشل الرفع",
 	"avatar.removeFailed": "تعذّرت إزالة صورة الملف الشخصي",
 	"account.sharedInbox": "صندوق وارد مشترك",
+	"account.readOnlyInbox": "Read-only",
 	"account.openMenu": "فتح قائمة الحساب",
 	"account.fallbackName": "الحساب",
 	"account.calendar": "التقويم",
