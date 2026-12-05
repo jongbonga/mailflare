@@ -52,7 +52,8 @@ export function SettingsModal() {
 				<Settings className="h-5 w-5" />
 			</Button>
 			<Dialog open={open} onOpenChange={(next) => { if (!next) router.replace(getSettingsHref(pathname, search, null), { scroll: false }); }}>
-				<DialogContent aria-describedby={undefined} className="flex h-5/6 w-11/12 max-w-5xl flex-col overflow-hidden bg-canvas p-0">
+				{/* Rondpoint: on phones the tab strip scrolls under the close button, so give it a backdrop. */}
+				<DialogContent aria-describedby={undefined} closeClassName="max-md:bg-canvas" className="flex h-5/6 w-11/12 max-w-5xl flex-col overflow-hidden bg-canvas p-0">
 					<DialogTitle className="sr-only">{label}</DialogTitle>
 					<div className="flex min-h-0 flex-1 flex-col md:flex-row-reverse">
 						<SettingsNav section={section} getHref={(next) => getSettingsHref(pathname, search, next)} />

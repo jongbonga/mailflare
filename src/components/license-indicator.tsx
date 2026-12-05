@@ -31,10 +31,11 @@ export function LicenseIndicator() {
 
 	if (!license || license.active) return null;
 
+	// Rondpoint: hidden on phones, where the top bar has no room for it (this deploy runs unlicensed).
 	return (
 		<Link
 				href="/licenses"
-				className="rounded-full bg-blue-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-blue-900 hover:bg-blue-200"
+				className="max-sm:hidden shrink-0 rounded-full bg-blue-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-blue-900 hover:bg-blue-200"
 			>
 				{t("license.upgrade")}
 			</Link>

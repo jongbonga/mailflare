@@ -70,7 +70,8 @@ export default function DashboardLayout({
                     <SidebarResizeBoundary />
                   </SidebarAside>
                   <div className="flex min-h-0 min-w-0 flex-col">
-                    <header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
+                    {/* Rondpoint: tighter gaps on phones so the whole bar fits at 360px. */}
+                    <header className="flex h-16 w-full min-w-0 shrink-0 items-center gap-1 pr-2 text-sm sm:gap-3 sm:pr-4">
                       <MobileMenuButton className="ml-2" />
                       <MailSearchInput mobileEnd />
                       {/* <Link

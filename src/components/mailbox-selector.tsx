@@ -313,7 +313,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	);
 
 	return (
-		<div className="flex items-center gap-1">
+		<div className="flex shrink-0 items-center gap-1">
 		<AppsMenu user={user} />
 		<div ref={ref} className="relative">
 			{hydrated ? (
@@ -337,7 +337,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 			)}
 
 			{open && (
-				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-neutral-200 bg-[#eef3fb] p-3 shadow-2xl shadow-neutral-900/20 max-h-[82vh] overflow-y-auto z-90">
+				<div className="absolute right-0 top-14 w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-[28px] border border-neutral-200 bg-[#eef3fb] p-3 shadow-2xl shadow-neutral-900/20 max-h-[82vh] overflow-y-auto z-90">
 					<div className="rounded-[22px] bg-white px-2 py-2">
 						<Link
 							href="/inbox"
