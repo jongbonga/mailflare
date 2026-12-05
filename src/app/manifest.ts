@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
 	return {
 		name: "Mailflare",
 		short_name: "Mailflare",
-		description: "Email, anywhere.",
+		description: "Secure, private email for your business",
 		id: "/",
 		scope: "/",
 		start_url: "/inbox",
