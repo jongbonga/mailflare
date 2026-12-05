@@ -1,43 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import type { LicenseStatus } from "@/lib/licenses/types";
-import { loadLicenseIndicatorStatus } from "./license-indicator-utils";
-import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
-
+// Rondpoint: the UPGRADE pill never renders, on any screen size. This deploy
+// runs without a license and its users are clients, so there is nothing to
+// upsell. Returning null leaves no element in the top bars, so no flex gap is
+// left behind, and the license status is no longer fetched for it.
 export function LicenseIndicator() {
-	const { t } = useLanguage();
-	const [license, setLicense] = useState<LicenseStatus | null>(null);
-
-	useEffect(() => {
-		let cancelled = false;
-
-		function load() {
-			void loadLicenseIndicatorStatus().then((nextLicense) => {
-				if (!cancelled) setLicense(nextLicense);
-			});
-		}
-
-		load();
-		window.addEventListener(LICENSE_STATUS_CHANGED_EVENT, load);
-		return () => {
-			cancelled = true;
-			window.removeEventListener(LICENSE_STATUS_CHANGED_EVENT, load);
-		};
-	}, []);
-
-	if (!license || license.active) return null;
-
-	// Rondpoint: hidden on phones, where the top bar has no room for it (this deploy runs unlicensed).
-	return (
-		<Link
-				href="/licenses"
-				className="max-sm:hidden shrink-0 rounded-full bg-blue-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-blue-900 hover:bg-blue-200"
-			>
-				{t("license.upgrade")}
-			</Link>
-	);
+	return null;
 }
