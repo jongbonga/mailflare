@@ -33,6 +33,8 @@ export type NoteConversation = {
 	messageId: string;
 	/** The user has full access to the mailbox, so they may delete anyone's note. */
 	canManage: boolean;
+	/** AKTIF patch: an admin's read-only (oversight) view of another inbox; no notes may be added. */
+	readOnly?: boolean;
 };
 
 export type NoteChangeResult =

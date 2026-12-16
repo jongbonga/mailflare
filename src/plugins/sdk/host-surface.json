@@ -238,6 +238,7 @@
 	"lib/mail-connectors/registry",
 	"lib/mail-connectors/socket",
 	"lib/mailboxes/access",
+	"lib/mailboxes/admin-oversight",
 	"lib/mailboxes/audit",
 	"lib/mailboxes/domain-addresses",
 	"lib/mailboxes/primary-mailbox",
