@@ -23,15 +23,24 @@ export async function GET(request: Request) {
 	const accessible = await ensurePersonalMailbox(env, db, user);
 	// AKTIF patch: the primary admin also sees every other inbox, read-only, in the switcher.
 	const rows = [...accessible, ...(await listOversightMailboxes(db, user, new Set(accessible.map((mailbox) => mailbox.id))))];
-	const entitlements = await getLicenseEntitlements(env);
+	const view = new URL(request.url).searchParams.get("view");
+	const options = rows.map((mailbox) => ({
+		...mailbox,
+		...(mailbox.userId === user.id && tracksAccountIdentity(mailbox, user.email)
+			? { displayName: user.name, hasAvatar: !!user.avatarKey }
+			: {}),
+	}));
+	if (view === "selection") return NextResponse.json({ mailboxes: options });
+
+	const senderOptions = Promise.all(rows.map(async (mailbox) => ({
+		id: mailbox.id,
+		senderAddresses: await getMailboxDomainAddresses(db, mailbox),
+	})));
+	if (view === "senders") return NextResponse.json({ mailboxes: await senderOptions });
+
+	const [entitlements, senders] = await Promise.all([getLicenseEntitlements(env), senderOptions]);
 	return NextResponse.json({
-		mailboxes: await Promise.all(rows.map(async (mailbox) => ({
-			...mailbox,
-			...(mailbox.userId === user.id && tracksAccountIdentity(mailbox, user.email)
-				? { displayName: user.name, hasAvatar: !!user.avatarKey }
-				: {}),
-			senderAddresses: await getMailboxDomainAddresses(db, mailbox),
-		}))),
+		mailboxes: options.map((mailbox, index) => ({ ...mailbox, senderAddresses: senders[index].senderAddresses })),
 		canCreateShared: user.role === "admin" && entitlements.canShareMailboxes,
 	});
 }
