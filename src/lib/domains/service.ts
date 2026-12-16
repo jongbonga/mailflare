@@ -1,3 +1,4 @@
+import { EXTERNAL_ZONE_ID } from "@/lib/domains/external";
 import { eq, and, ne, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { domains, mailboxes } from "@/db/schema";
@@ -40,14 +41,14 @@ export type DomainDnsView = {
 export async function listUserDomains(env: CloudflareEnv, userIds: string | string[]) {
 	const db = getDb(env);
 	const ids = Array.isArray(userIds) ? userIds : [userIds];
-	return db.select().from(domains).where(ids.length === 1 ? eq(domains.userId, ids[0]) : inArray(domains.userId, ids));
+	return db.select().from(domains).where(and(ids.length === 1 ? eq(domains.userId, ids[0]) : inArray(domains.userId, ids), ne(domains.zoneId, EXTERNAL_ZONE_ID)));
 }
 
 export async function addDomainForUser(
 	env: CloudflareEnv,
 	userId: string,
 	hostname: string,
-	options?: { enableRouting?: boolean; enableSending?: boolean; replaceMxRecords?: boolean; skipDns?: boolean; receivingProvider?: "none" | "cloudflare" | "resend" | "ses"; sendingProvider?: "none" | "cloudflare" | "resend" | "ses" },
+	options?: { enableRouting?: boolean; enableSending?: boolean; replaceMxRecords?: boolean; skipDns?: boolean; receivingProvider?: "none" | "cloudflare" | "resend" | "ses" | "imap"; sendingProvider?: "none" | "cloudflare" | "resend" | "ses" | "smtp" },
 ): Promise<{
 	domain: typeof domains.$inferSelect;
 	dns: DomainDnsView;
