@@ -1,5 +1,5 @@
 {
-	"entry": "app-launcher",
+	"entry": "app-email",
 	"plugins": {
 		"email-client": "1.0.0",
 		"app-launcher": "1.0.0",
