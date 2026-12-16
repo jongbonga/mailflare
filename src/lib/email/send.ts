@@ -12,12 +12,15 @@ import { formatMessageIdHeader, normalizeMessageId, parseMessageIdList } from "@
 import { createAuditLog } from "@/lib/mailboxes/audit";
 import { hydrateOutboundAttachmentContents, loadMessageAttachmentRefs, storeMessageAttachments, validateAttachments } from "@/lib/email/attachments";
 import type { AttachmentContent } from "@/lib/email/attachment-types";
+import type { OutboundProviderMessage } from "@/lib/email/outbound-provider-types";
 import { getOutboundAttachmentMaxMb } from "@/lib/email/attachment-policy";
 import { getOutboundProviderConfig, sendThroughProvider } from "@/lib/email/outbound-provider";
+import { findAccountSender } from "@/lib/mail-accounts";
+import { saveSentCopy } from "@/lib/mail-connectors/sent-copy";
 import { prepareOutboundAttachments } from "@/lib/email/cloud-attachment-utils";
-import { ensureTrackingToken, getTrackingHostForSender } from "@/lib/tracking/open-tracking";
+import { emitAfterDeliver, transformOutgoingHtml } from "@/lib/plugins/host";
+import { sendPluginOptions, type SendPluginOptions } from "@/lib/plugins/send-options";
 import { setFollowUp } from "@/lib/follow-ups/service";
-import { buildTrackingPixelUrl, injectTrackingPixel, resolveTrackingOrigin } from "@/lib/tracking/open-tracking-utils";
 import { getComposePreferences } from "@/lib/compose/preferences";
 import { getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
 import { assertNoSuppressedRecipients, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
@@ -47,8 +50,10 @@ export type SendEmailInput = {
 	scheduledAt?: string | Date;
 	/** Hold the send for the user's undo window (via the scheduled queue) so they can cancel it. */
 	undoSend?: boolean;
-	/** Add a read-receipt pixel to the HTML part (the stored Sent copy stays without it). */
+	/** Older form of `pluginOptions["email-tracking"].trackOpens`. */
 	trackOpens?: boolean;
+	/** Options per plugin id; plugins may change only the delivered HTML, never the stored Sent copy. */
+	pluginOptions?: SendPluginOptions;
 	/** Bring the thread back to the inbox after this many days unless a reply arrives. */
 	followUpDays?: number;
 	publicOrigin?: string;
@@ -249,7 +254,9 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			if (to.length === 0) throw new Error("All recipients are on the suppression list");
 		}
 		const toAddr = joinEmailAddressList(to);
-		const provider = await getOutboundProviderConfig(env, from);
+		// A mailbox of an outside account sends through that account, whatever its domain says.
+		const accountSender = await findAccountSender(env, mailboxId);
+		const provider = accountSender ? { provider: "smtp" as const, config: null } : await getOutboundProviderConfig(env, from);
 		// Files past the provider and Gmail-safe encoded budget go out as download cards; the admin's
 		// outgoing limit still applies. Only files that can still be attached are read into memory.
 		const hydrated = await hydrateOutboundAttachmentContents(env, attachments);
@@ -264,29 +271,34 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 		if (prepared.text !== input.text || prepared.html !== input.html) {
 			await db.update(messages).set({ textBody: prepared.text ?? null, htmlBody: prepared.html ?? null }).where(eq(messages.id, messageId));
 		}
-		const html = input.trackOpens && prepared.html ? await withTrackingPixel(env, messageId, from, prepared.html, input.publicOrigin) : prepared.html;
-		const response = await sendThroughProvider(
-			env,
-			provider,
-			{
-				from,
-				to,
-				cc,
-				bcc,
-				subject: input.subject,
-				headers,
-				html,
-				text: prepared.text,
-				attachments: prepared.attachments.map((attachment) => ({
-					filename: attachment.filename,
-					type: attachment.type,
-					content: attachment.content!,
-					disposition: attachment.disposition === "inline" && attachment.contentId ? "inline" : "attachment",
-					contentId: attachment.contentId,
-				})),
-			},
-			jobId,
-		);
+		const html = await transformOutgoingHtml(env, {
+			messageId,
+			from,
+			to: toAddr,
+			subject: input.subject,
+			html: prepared.html,
+			// The self-hosted server takes the host from whatever the client sent.
+			publicOrigin: isNodeRuntime(env) ? undefined : input.publicOrigin,
+			options: sendPluginOptions(input),
+		});
+		const outgoing: OutboundProviderMessage = {
+			from,
+			to,
+			cc,
+			bcc,
+			subject: input.subject,
+			headers,
+			html,
+			text: prepared.text,
+			attachments: prepared.attachments.map((attachment) => ({
+				filename: attachment.filename,
+				type: attachment.type,
+				content: attachment.content!,
+				disposition: attachment.disposition === "inline" && attachment.contentId ? "inline" : "attachment",
+				contentId: attachment.contentId,
+			})),
+		};
+		const response = accountSender ? await accountSender(outgoing) : await sendThroughProvider(env, provider, outgoing, jobId);
 		accepted = true;
 
 		// A fresh message starts its own conversation; Cloudflare's Message-ID is what
@@ -309,6 +321,9 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 				.where(and(eq(conversationNotes.mailboxId, mailboxId), eq(conversationNotes.threadKey, messageId)));
 		}
 		await db.update(outboundJobs).set({ status: "sent", updatedAt: new Date() }).where(eq(outboundJobs.id, jobId));
+		// The copy kept on the sender's own mail server; without the tracking pixel, so reading it there counts no open.
+		if (!accountSender) await saveSentCopy(env, { ...outgoing, html: prepared.html }, response.messageId);
+		await emitAfterDeliver(env, { messageId, from, to: toAddr });
 		if (input.followUpDays) {
 			// The message is already out; a reminder that cannot be stored must not fail the send.
 			await setFollowUp(env, { messageId, userId: input.userId, days: input.followUpDays }).catch((error) => console.error("Follow-up reminder skipped", error));
@@ -342,25 +357,6 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			.where(eq(outboundJobs.id, jobId));
 		await dispatchWebhooks(env, input.userId, "message.failed", { messageId, error });
 		throw err;
-	}
-}
-
-/**
- * The sender domain's own pixel host wins over APP_URL so the pixel matches the From domain.
- * A missing origin or an unapplied migration sends the message untracked rather than failing it.
- */
-async function withTrackingPixel(env: CloudflareEnv, messageId: string, from: string, html: string, publicOrigin: string | undefined): Promise<string> {
-	try {
-		const host = await getTrackingHostForSender(env, from);
-		const origin = host ? `https://${host}` : resolveTrackingOrigin(env.APP_URL,
-			// The self-hosted server takes the host from whatever the client sent, so only `APP_URL` is trusted there.
-			isNodeRuntime(env) ? undefined : publicOrigin);
-		if (!origin) return html;
-		const token = await ensureTrackingToken(env, messageId);
-		return injectTrackingPixel(html, buildTrackingPixelUrl(origin, token));
-	} catch (error) {
-		console.error("Read receipt skipped", error);
-		return html;
 	}
 }
 

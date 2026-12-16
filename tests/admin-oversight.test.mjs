@@ -20,6 +20,10 @@ await build({
 			export * as bulkRoute from "./src/app/api/messages/bulk/route.ts";
 			export * as readRoute from "./src/app/api/messages/[messageId]/read/route.ts";
 			export * as actionsRoute from "./src/app/api/messages/actions/route.ts";
+			export * as notesRoute from "./src/app/api/messages/[messageId]/notes/route.ts";
+			export * as followUpRoute from "./src/app/api/messages/[messageId]/follow-up/route.ts";
+			export { conversationForUser, addConversationNote } from "./src/lib/notes/service.ts";
+			export { getDb } from "./src/db/index.ts";
 		`,
 		resolveDir: root,
 		sourcefile: "admin-oversight-test-entry.ts",
@@ -30,11 +34,20 @@ await build({
 	format: "esm",
 	target: "node24",
 	tsconfig: join(root, "tsconfig.json"),
-	packages: "external",
 	alias: { "next/headers": "next/headers.js", "next/server": "next/server.js", "cloudflare:workers": "./server/runtime/cloudflare-workers.ts" },
 	logLevel: "silent",
+	// The mail routes live in the app-email plugin (packages/plugin-app-email) since 0.6: bundle @mailflare/* source, keep npm packages external.
+	plugins: [{
+		name: "external-npm-packages",
+		setup(builder) {
+			builder.onResolve({ filter: /^[^./]/ }, ({ path }) => {
+				if (path.startsWith("@mailflare/") || path.startsWith("@/") || path.startsWith("cloudflare:")) return undefined;
+				return { path: path === "next/server" || path === "next/headers" ? `${path}.js` : path, external: true };
+			});
+		},
+	}],
 });
-const { SqliteDatabase, applyMigrations, createSession, mailboxesRoute, messagesRoute, bulkRoute, readRoute, actionsRoute } =
+const { SqliteDatabase, applyMigrations, createSession, mailboxesRoute, messagesRoute, bulkRoute, readRoute, actionsRoute, notesRoute, followUpRoute, conversationForUser, addConversationNote, getDb } =
 	await import(pathToFileURL(join(directory, "entry.mjs")).href);
 
 async function fixture(t, oversight) {
@@ -73,6 +86,8 @@ async function fixture(t, oversight) {
 			headers: { Authorization: `Bearer ${tokens[who]}`, Origin: "https://mail.test", "Content-Type": "application/json" },
 			...(body ? { body: JSON.stringify(body) } : {}),
 		}),
+		env,
+		noteCount: () => database.db.prepare("SELECT count(*) AS n FROM conversation_notes").get().n,
 		readFlag: () => database.db.prepare("SELECT read, starred, status FROM messages WHERE id='msg-daf'").get(),
 	};
 }
@@ -175,4 +190,39 @@ test("a malformed MAILBOX_OVERSIGHT grants nothing", async t => {
 		const f = await fixture(t, config);
 		assert.equal((await messagesRoute.GET(f.request("boss", "/api/messages?mailboxId=m-daf"))).status, 404, config);
 	}
+});
+
+test("the admin cannot leave a note in another account's inbox, but the owner can", async t => {
+	const f = await fixture(t);
+	const context = { params: Promise.resolve({ messageId: "msg-daf" }) };
+	const listed = await notesRoute.GET(f.request("primary", "/api/messages/msg-daf/notes"), context);
+	assert.equal(listed.status, 200);
+	const denied = await notesRoute.POST(f.request("primary", "/api/messages/msg-daf/notes", "POST", { html: "<p>Admin was here</p>" }), { params: Promise.resolve({ messageId: "msg-daf" }) });
+	assert.equal(denied.status, 403);
+	assert.equal(f.noteCount(), 0);
+	const own = await notesRoute.POST(f.request("daf", "/api/messages/msg-daf/notes", "POST", { html: "<p>Mine</p>" }), { params: Promise.resolve({ messageId: "msg-daf" }) });
+	assert.equal(own.status, 201);
+	assert.equal(f.noteCount(), 1);
+});
+
+test("no other path (MCP tools, agent) can add a note through the admin's read-only view", async t => {
+	const f = await fixture(t);
+	const db = getDb(f.env);
+	const admin = { id: "primary", role: "admin", email: "admin@one.test", isPrimaryAdmin: true };
+	const conversation = await conversationForUser(db, admin, "msg-daf");
+	assert.equal(conversation.readOnly, true);
+	await assert.rejects(addConversationNote(db, conversation, "primary", { html: "<p>x</p>" }), /read-only/);
+	assert.equal(f.noteCount(), 0);
+	const daf = await conversationForUser(db, { id: "daf", role: "user", email: "daf@one.test" }, "msg-daf");
+	assert.equal(daf.readOnly, false);
+});
+
+test("the admin cannot set or dismiss a follow-up reminder in another account's inbox", async t => {
+	const f = await fixture(t);
+	f.sql.exec("INSERT INTO messages (id, user_id, mailbox_id, direction, from_addr, to_addr, subject, text_body, status, read, created_at) VALUES ('sent-daf', 'daf', 'm-daf', 'outbound', 'daf@one.test', 'client@example.net', 'Quote', 'Body', 'sent', 1, 1)");
+	const context = () => ({ params: Promise.resolve({ messageId: "sent-daf" }) });
+	const put = await followUpRoute.PUT(f.request("primary", "/api/messages/sent-daf/follow-up", "PUT", { days: 3 }), context());
+	assert.equal(put.status, 403);
+	const remove = await followUpRoute.DELETE(f.request("primary", "/api/messages/sent-daf/follow-up", "DELETE"), context());
+	assert.equal(remove.status, 403);
 });

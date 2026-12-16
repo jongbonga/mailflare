@@ -35,7 +35,7 @@ export async function conversationForUser(db: AppDatabase, user: SessionUser, me
 		.select({ id: messages.id })
 		.from(messages)
 		.where(and(eq(messages.mailboxId, message.mailboxId), eq(messages.threadId, threadKey)));
-	return { mailboxId: message.mailboxId, threadKey, threadKeys: [...new Set([threadKey, message.id, ...members.map((member) => member.id)])], messageId: message.id, canManage: access.canManage };
+	return { mailboxId: message.mailboxId, threadKey, threadKeys: [...new Set([threadKey, message.id, ...members.map((member) => member.id)])], messageId: message.id, canManage: access.canManage, readOnly: !!access.oversight };
 }
 
 /** Every note of the conversation, oldest first. */
@@ -53,6 +53,8 @@ export async function addConversationNote(
 	userId: string,
 	input: { html: string; attachToMessage?: boolean },
 ): Promise<ConversationNote> {
+	// AKTIF patch: an admin's read-only (oversight) view of another inbox leaves no notes in it, whatever the caller (route, MCP tool, agent).
+	if (conversation.readOnly) throw new Error("This mailbox is read-only for you");
 	const now = new Date();
 	const id = newNoteId(now);
 	await db.insert(conversationNotes).values({

@@ -1,6 +1,8 @@
 import { forwardRef } from "react";
 import {
 	ArchiveIcon as PhosphorArchiveIcon,
+	ChatCircleIcon,
+	PuzzlePieceIcon,
 	ArrowBendDoubleUpLeftIcon,
 	ArrowBendUpLeftIcon,
 	ArrowBendUpRightIcon,
@@ -45,6 +47,7 @@ import {
 	CurrencyCircleDollarIcon,
 	DatabaseIcon,
 	DeviceMobileIcon,
+	PhoneIcon,
 	DotsNineIcon,
 	DotsThreeIcon,
 	DotsThreeOutlineVerticalIcon,
@@ -174,6 +177,7 @@ export const HamburgerMenuIcon = forwardRef<SVGSVGElement, IconProps>(
 );
 HamburgerMenuIcon.displayName = "HamburgerMenuIcon";
 
+export const MessageCircle = createIcon(ChatCircleIcon, "MessageCircle");
 export const Activity = createIcon(PulseIcon, "Activity");
 export const AlertCircle = createIcon(WarningCircleIcon, "AlertCircle");
 export const AlertTriangle = createIcon(WarningIcon, "AlertTriangle");
@@ -248,6 +252,8 @@ export const Inbox = createIcon(TrayIcon, "Inbox");
 export const Info = createIcon(InfoIcon, "Info");
 export const Italic = createIcon(TextItalicIcon, "Italic");
 export const KeyRound = createIcon(KeyIcon, "KeyRound");
+export const Puzzle = createIcon(PuzzlePieceIcon, "Puzzle");
+export const Video = createIcon(VideoCameraIcon, "Video");
 export const Keyboard = createIcon(KeyboardIcon, "Keyboard");
 export const Link2 = createIcon(LinkSimpleIcon, "Link2");
 export const List = createIcon(ListBulletsIcon, "List");
@@ -306,6 +312,7 @@ export const Shield = createIcon(PhosphorShieldIcon, "Shield");
 export const ShieldAlert = createIcon(WarningOctagonIcon, "ShieldAlert");
 export const ShieldCheck = createIcon(ShieldCheckIcon, "ShieldCheck");
 export const ShieldOff = createIcon(ShieldSlashIcon, "ShieldOff");
+export const Phone = createIcon(PhoneIcon, "Phone");
 export const Smartphone = createIcon(DeviceMobileIcon, "Smartphone");
 export const Sparkles = createIcon(SparkleIcon, "Sparkles");
 export const Square = createIcon(SquareIcon, "Square");
